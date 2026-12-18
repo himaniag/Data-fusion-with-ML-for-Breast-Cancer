@@ -3,8 +3,6 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25383640.svg)](https://doi.org/10.5281/zenodo.25383640)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/himaniag/Data-fusion-with-ML-for-Breast-Cancer/blob/main/Code/BC_MultiOmics_Receptor_Discordance_Colab.ipynb)
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![License](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey)
 
 Code, data and results for the manuscript **"Multi-omics data fusion with machine learning for breast cancer receptor status prediction and risk stratification"**.
 
