@@ -1,17 +1,19 @@
 # Data-fusion-with-ML-for-Breast-Cancer
 # Multi-omics data fusion with machine learning for breast cancer receptor status prediction and risk stratification
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25383640.svg)](https://doi.org/10.5281/zenodo.25383640)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/himaniag/Data-fusion-with-ML-for-Breast-Cancer/blob/main/Code/BC_MultiOmics_Receptor_Discordance_Colab.ipynb)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
+![License](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey)
 
-This repository holds the code for the manuscript **"Multi-omics data fusion with machine learning for breast cancer receptor status prediction and risk stratification"**.
+Code, data and results for the manuscript **"Multi-omics data fusion with machine learning for breast cancer receptor status prediction and risk stratification"**.
 
-A single Jupyter notebook, which runs in Google Colab or locally, reproduces every result table and figure in the paper. It follows a **leakage-free learning protocol**: imputation, scaling, feature selection, hyper-parameter tuning and synthetic-data generation are all fitted on the training folds only, and test folds contain only real patients. The notebook then uses the out-of-fold (OOF) predictions from this protocol for four things:
+A single Jupyter notebook reproduces every result in the paper. It runs in Google Colab or locally. The notebook follows a **leakage-free learning protocol**: imputation, scaling, feature selection, hyper-parameter tuning and synthetic-data generation are all fitted on the training folds only, and test folds contain only real patients. The out-of-fold (OOF) predictions from this protocol are then used to:
 
-- statistical comparison of seven learners
-- cross-cohort transfer (METABRIC microarray ↔ TCGA RNA-seq)
-- finding patients whose immunohistochemistry (IHC) receptor label disagrees with their transcriptome, and testing whether that disagreement predicts survival
-- measuring how common protocol errors (data leakage) inflate reported performance
+- compare seven learners statistically
+- transfer models between cohorts (METABRIC microarray ↔ TCGA RNA-seq)
+- find patients whose immunohistochemistry (IHC) receptor label disagrees with their transcriptome, and test whether that disagreement predicts survival
+- measure how common protocol errors (data leakage) inflate reported performance
 
 ---
 
@@ -33,57 +35,69 @@ A single Jupyter notebook, which runs in Google Colab or locally, reproduces eve
 
 ```
 .
-├── BC_MultiOmics_Receptor_Discordance_Colab.ipynb   # complete pipeline (E0–E8)
-├── README.md
-├── LICENSE
-├── data/                      # input CSVs (not included, see "Data")
-└── results/                   # outputs of the published run
-    ├── RESULTS_SUMMARY.md     # auto-generated summary of all experiments
-    ├── tables/                # 54 CSV result tables
-    └── figures/               # F1–F9, PNG (300 dpi) and PDF
+├── Code/
+│   └── BC_MultiOmics_Receptor_Discordance_Colab.ipynb   # complete pipeline (E0–E8)
+├── Dataset/
+│   ├── METABRIC_RNA_Mutation.csv                        # METABRIC input
+│   └── brca_data_w_subtypes_tcga.csv                    # TCGA-BRCA input
+├── Figures/                                             # manuscript Figures 1–9 and S1
+├── Tables/
+│   └── Tables_1-11.docx                                 # manuscript Tables 1–11
+├── Supplementary Material/
+│   ├── Supplementary_Material.docx                      # Table S1, Figure S1, Tables S2–S10
+│   └── Supplementary_Tables_S2-S10.xlsx                 # Tables S2–S10 as spreadsheets
+└── README.md
 ```
-
-> **Note:** the published outputs are kept in `results/`, not `outputs/`. When `RESUME = True`, the notebook reuses any finished tables it finds in its output folder, so results copied there would be reloaded rather than recomputed.
 
 ---
 
 ## Data
 
-This repository does not include the data. All inputs are public; download them from the sources below, under their own terms of use.
+The `Dataset/` folder holds the two input files the notebook needs. Both are copies of public data and remain under their original terms of use.
 
-| File | Required | Contents / use | Source |
-|---|---|---|---|
-| `METABRIC_RNA_Mutation.csv` | Yes | METABRIC, 1,904 patients: 489 mRNA z-scores and 173 mutation indicators (662 features), clinical variables, ER/PR/HER2 labels, overall and disease-specific survival | Kaggle: [Breast Cancer Gene Expression Profiles (METABRIC)](https://www.kaggle.com/datasets/raghadalharbi/breast-cancer-gene-expression-profiles-metabric), derived from cBioPortal `brca_metabric` |
-| `brca_data_w_subtypes_tcga.csv` | Yes | TCGA-BRCA, 705 patients: 604 mRNA (`rs_`), 860 copy-number (`cn_`), 249 mutation (`mu_`) and 223 protein (`pp_`) features (1,936 in total), plus ER/PR/HER2 status and vital status | Processed public derivative of TCGA-BRCA (NCI Genomic Data Commons) <!-- add the public download link here --> |
-| `Breast Cancer METABRIC.csv` | Optional | Full METABRIC clinical table; supplies relapse-free survival (RFS) for E3, linked by patient ID | cBioPortal `brca_metabric` clinical data |
-| `brca_metabric_clinical_data.csv` | Optional | Fallback source for RFS | cBioPortal `brca_metabric` clinical export |
+| File | Contents | Source |
+|---|---|---|
+| `METABRIC_RNA_Mutation.csv` | 1,904 patients: 489 mRNA z-scores and 173 mutation indicators (662 features), clinical variables, ER/PR/HER2 labels, overall and disease-specific survival | [Breast Cancer Gene Expression Profiles (METABRIC)](https://www.kaggle.com/datasets/raghadalharbi/breast-cancer-gene-expression-profiles-metabric) on Kaggle, derived from cBioPortal `brca_metabric` |
+| `brca_data_w_subtypes_tcga.csv` | 705 patients: 604 mRNA (`rs_`), 860 copy-number (`cn_`), 249 mutation (`mu_`) and 223 protein (`pp_`) features (1,936 in total), plus ER/PR/HER2 status and vital status | Processed public derivative of TCGA-BRCA (NCI Genomic Data Commons) |
 
-- Without an RFS file, the RFS rows of E3 are skipped and everything else runs.
-- File names are matched case-insensitively on their core name, so prefixes such as `Copy of` are fine.
-- If the files are not in the data folder, the **Locate the data files** cell searches the Colab session and the mounted Google Drive, copies what it finds into the data folder, and in Colab asks you to upload anything still missing.
+**Relapse-free survival (optional).** The RFS results in E3 also need the full METABRIC clinical table from cBioPortal (`brca_metabric`), saved as `Breast Cancer METABRIC.csv` or `brca_metabric_clinical_data.csv` in the data folder. It is not included here. Without it, the RFS rows are skipped and everything else runs.
 
 ---
 
-## Quick start (Google Colab)
+## Running in Google Colab
 
-1. Upload the notebook to Google Colab.
-2. Make the CSV files available, either in a Google Drive folder or by uploading them to the Colab session.
-3. In the **Configuration** cell, set `DATA_DIR` to the folder that holds the CSVs and `OUT_DIR` to the folder where results should be written.
+1. Click **Open in Colab** above.
+2. Add a new code cell at the top and run it to copy the repository (and its data) into the session:
+   ```python
+   !git clone --depth 1 https://github.com/himaniag/Data-fusion-with-ML-for-Breast-Cancer.git
+   ```
+3. In the **Configuration** cell, point the notebook to the data and to an output folder:
+   ```python
+   DATA_DIR = '/content/Data-fusion-with-ML-for-Breast-Cancer/Dataset'
+   OUT_DIR  = '/content/drive/MyDrive/<your-folder>/outputs'   # a Drive folder keeps results after a disconnect
+   ```
 4. Choose **Runtime → Run all** and allow Google Drive access when asked.
 5. A full run takes about 1.5–2 h on a CPU runtime; cWGAN-GP is the slowest part, and a GPU runtime speeds it up. Results are checkpointed to `OUT_DIR`, so after a disconnect, choose **Run all** again and finished experiments are reused.
-6. The last cell zips all tables and figures and downloads the archive.
+6. The last cell zips all result tables and figures and downloads the archive.
+
+Instead of cloning, you can set `DATA_DIR = '/content/data'` and upload the two CSV files when the notebook asks for them.
 
 ## Running locally
 
 ```bash
-# download or clone this repository, then from its top folder:
+git clone https://github.com/himaniag/Data-fusion-with-ML-for-Breast-Cancer.git
+cd Data-fusion-with-ML-for-Breast-Cancer/Code
 pip install numpy pandas scipy scikit-learn matplotlib xgboost lightgbm shap scikit-survival torch jupyter
-mkdir -p data                  # copy the CSV files here
+```
+
+In the **Configuration** cell, set `DATA_DIR = '../Dataset'` (the local default is `data`). Then run:
+
+```bash
 jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=-1 \
     --output BC_executed.ipynb BC_MultiOmics_Receptor_Discordance_Colab.ipynb
 ```
 
-Outside Colab, the notebook reads from `data/` and writes to `outputs/tables/` and `outputs/figures/`. The optional packages are only needed for some outputs; without them the notebook falls back or skips:
+Results are written to `Code/outputs/tables/` and `Code/outputs/figures/`. The optional packages are only needed for some outputs; without them the notebook falls back or skips:
 
 | Package missing | What happens |
 |---|---|
@@ -93,7 +107,7 @@ Outside Colab, the notebook reads from `data/` and writes to `outputs/tables/` a
 
 ## Configuration
 
-Edit the **Configuration** cell before running:
+Options in the **Configuration** cell:
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -102,7 +116,7 @@ Edit the **Configuration** cell before running:
 | `FAST` | `False` | `True` runs 1 CV repeat and a short GAN for a quick end-to-end check (numbers will not match the paper) |
 | `GBM_BACKEND` | `'sklearn'` | `'sklearn'` (HistGradientBoosting) reproduces the manuscript; `'xgboost'`, `'lightgbm'` or `'auto'` also work |
 | `GAN_STEPS` | `None` (2,000; 400 in fast mode) | cWGAN-GP training steps |
-| `RESUME` | `True` | Reuse finished experiments in `OUT_DIR`; set `False` to recompute everything |
+| `RESUME` | `True` | Reuse finished experiments in `OUT_DIR`; set `False` (or delete `OUT_DIR`) to recompute everything |
 | `SEED` | `42` | Random seed |
 
 ---
@@ -129,37 +143,22 @@ Clinical covariates are used only in the survival models and never as inputs for
 
 ## Outputs
 
-**Figures** (`figures/`, PNG at 300 dpi and PDF), mapped to the manuscript:
+**Figures.** The notebook saves each figure as PNG (300 dpi) and PDF under its own name. The `Figures/` folder holds the same figures under their manuscript names:
 
-| File | Manuscript |
-|---|---|
-| `F1_receptor_ROC` | Figure 2 |
-| `F2_TCGA_omics_ablation` | Figure 3 |
-| `F9_model_comparison_calibration` | Figure 4 |
-| `F3_KM_ER_correct_vs_previous` | Figure 5 |
-| `F5_discordance_KM_forest` | Figure 6 |
-| `F6_augmentation_delta_AUC` | Figure 7 |
-| `F7_leakage_audit` | Figure 8 |
-| `F8_top_features` | Figure 9 |
-| `F4_KM_PAM50_DSS` | Figure S1 |
+| Manuscript | File in `Figures/` | Notebook output |
+|---|---|---|
+| Figure 1 | `Figure_1_Framework.jpeg` | — (framework diagram, not generated by the code) |
+| Figure 2 | `Figure_2_ROC_receptor_status.png` | `F1_receptor_ROC` |
+| Figure 3 | `Figure_3_TCGA_view_ablation.png` | `F2_TCGA_omics_ablation` |
+| Figure 4 | `Figure_4_Friedman_ranks_and_calibration.png` | `F9_model_comparison_calibration` |
+| Figure 5 | `Figure_5_KM_by_ER_status.png` | `F3_KM_ER_correct_vs_previous` |
+| Figure 6 | `Figure_6_Disagreement_KM_and_Cox_forest.png` | `F5_discordance_KM_forest` |
+| Figure 7 | `Figure_7_Augmentation_delta_AUC.png` | `F6_augmentation_delta_AUC` |
+| Figure 8 | `Figure_8_Leakage_audit.png` | `F7_leakage_audit` |
+| Figure 9 | `Figure_9_SHAP_top_features.png` | `F8_top_features` |
+| Figure S1 | `Figure_S1_DSS_by_PAM50.png` | `F4_KM_PAM50_DSS` |
 
-Figure 1 (the framework diagram) is not generated by the code.
-
-**Tables** (`tables/`, 54 CSV files) are named after the experiment that writes them:
-
-| Prefix | Main files |
-|---|---|
-| `E0_` | `E0_data_audit.csv` |
-| `E1_` | `E1_receptor_models.csv` (all models, all tasks), `E1_receptor_ablation.csv`, per-task fold results (`E1_folds_*`) and OOF predictions (`E1_oof_*`) |
-| `E2_` | `E2_crosscohort.csv` |
-| `E3_` | `E3_survival_cindex.csv`, `E3_survival_folds.csv` |
-| `E4_` | `E4_discordance_groups.csv`, `E4_cox_adjusted_DSS.csv`, `E4_threshold_sensitivity.csv`, `E4_discordant_vs_concordant_genes.csv`, `E4_group_PAM50_composition.csv`, … |
-| `E5_` | `E5_augmentation.csv`, `E5_augmentation_folds.csv`, `E5_generator_fidelity.csv` |
-| `E6_` | `E6_leakage_audit.csv` |
-| `E7_` | `E7_top_features.csv` |
-| `E8_` | `E8_corrected_ttests.csv`, `E8_delong.csv`, `E8_friedman_nemenyi.csv`, `E8_calibration.csv`, `E8_runtime.csv`, `E8_survival_tests.csv`, `E8_augmentation_wilcoxon.csv`, `E8_confident_learning_threshold.csv` |
-
-`RESULTS_SUMMARY.md` collects the headline tables of every experiment in one file.
+**Tables.** The notebook writes 54 CSV tables, each named after the experiment that produces it (`E0_` … `E8_`), plus `RESULTS_SUMMARY.md` with the headline tables of every experiment. The formatted manuscript tables are in `Tables/Tables_1-11.docx`, and the supplementary tables are in `Supplementary Material/`.
 
 ---
 
@@ -167,19 +166,30 @@ Figure 1 (the framework diagram) is not generated by the code.
 
 - The manuscript numbers come from a full run on Google Colab (CPU runtime) with `GBM_BACKEND = 'sklearn'` and `SEED = 42`.
 - On other hardware or library versions, results can differ slightly, usually in the third decimal. The Gaussian copula (eigendecomposition) and cWGAN-GP (PyTorch) steps are platform-dependent.
-- Training times (`E8_runtime.csv`, Table 6) depend on the hardware and are meant for relative comparison only.
+- Training times (Table 6) depend on the hardware and are meant for relative comparison only.
 
 ---
 
 ## Citation
 
-Citation details will be added after the review process.
+The version of this repository used in the manuscript is archived on Zenodo:
 
-When using the data, please cite the original sources: METABRIC (Curtis et al., *Nature* 2012; Pereira et al., *Nature Communications* 2016), cBioPortal, and TCGA-BRCA via the NCI Genomic Data Commons.
+```bibtex
+@software{data_fusion_ml_bc_2026,
+  title     = {Data Fusion_ML_BC},
+  version   = {v1},
+  publisher = {Zenodo},
+  year      = {2026},
+  doi       = {10.5281/zenodo.25383640},
+  url       = {https://doi.org/10.5281/zenodo.25383640}
+}
+```
+
+The citation for the article will be added on publication. When using the data, please also cite the original sources: METABRIC (Curtis et al., *Nature* 2012; Pereira et al., *Nature Communications* 2016), cBioPortal, and TCGA-BRCA via the NCI Genomic Data Commons.
 
 ## License
 
-The code is released under the MIT License (see `LICENSE`). The datasets are not covered by this license and remain subject to their providers' terms.
+The code and results in this repository are released under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). The files in `Dataset/` are copies of public datasets and remain subject to their original providers' terms.
 
 ## Disclaimer
 
